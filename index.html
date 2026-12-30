@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P.K.N.B.S পশ্চিম খয়রা নেতাজি বালক সংঘ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',sans-serif;background:#04130b;color:#eef7f0;line-height:1.55}
+.page{min-height:100vh;max-width:480px;margin:auto;padding:18px;background:linear-gradient(rgba(3,20,11,.45),rgba(3,20,11,.92)),var(--bg) center/cover,#0b3a22}
+#login{display:flex;align-items:center}
+form{width:100%;background:rgba(255,255,255,.92);color:#10301f;border-radius:22px;padding:26px 20px;text-align:center}
+.logo{width:110px;height:110px;border-radius:50%;object-fit:cover}
+input,button,.btn{font:inherit;border-radius:12px;padding:12px 14px;width:100%}
+input{border:1px solid #bcd0c2;margin-top:12px}
+button,.btn{border:0;background:#178a46;color:#fff;font-weight:700;cursor:pointer;margin-top:12px;display:block;text-align:center;text-decoration:none}
+#err{color:#b3261e;min-height:1.5em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tile{height:180px;margin:0;display:flex;align-items:flex-end;text-align:left;border:1px solid #ffffff44;background:linear-gradient(transparent 40%,#021008ee),var(--img) center/cover,#12522f}
+.back{width:auto}
+h1{font-size:2rem;margin:40px 0 90px}
+.card{background:#06190fdd;border:1px solid #2c6b47;border-radius:14px;padding:14px;margin-bottom:10px}
+.card b{display:block;color:#5ee08e}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pics img{width:100%;height:120px;object-fit:cover;border-radius:10px}
+.card img{width:100%;border-radius:10px;margin-top:8px}.card p{white-space:pre-wrap}
+.card button{width:auto;background:#8d2a24;padding:6px 14px}
+#add{margin-bottom:18px;text-align:left}#add textarea{font:inherit;width:100%;border-radius:12px;padding:12px;margin-top:12px}
+.card .save{background:#178a46;margin-right:8px}#add small{display:block;margin-top:12px}
+.plus{position:absolute;top:18px;right:18px;width:48px;height:48px;padding:0;margin:0;border-radius:50%;font-size:1.8rem;line-height:1}
+.page{position:relative}
+.member{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px}
+.member img{width:48px;height:48px;border-radius:50%;margin:0;order:0}
+.member b,.member p{margin:0}.member p{flex-basis:100%}.member button{margin:0 0 0 auto}
+#add input[type=file]{border:2px dashed #178a46;background:#e6f4ea}.prev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.prev img{width:72px;height:72px;object-fit:cover;border-radius:8px}.msg{color:#b3261e}
+#login{align-items:flex-end;background:var(--bg) top center/cover,#04130b}
+#login form{padding:14px 16px}#login .logo{display:none}
+.grid .tile:first-child{color:transparent;background:var(--img) center/cover}
+.grid .tile:nth-child(7){grid-column:span 2;height:110px}
+.social{display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%}.social a{background:#178a46;color:#fff;border-radius:8px;padding:6px 12px;text-decoration:none}
+#send{position:sticky;bottom:8px;padding:10px;display:flex;gap:8px;margin-top:12px}#send input,#send button{margin:0}#send button{width:auto}
+.grid .tile:nth-child(3){grid-column:span 2;height:auto;aspect-ratio:1000/562;color:transparent;background:var(--img) center/cover}
+.grid .tile:nth-child(4){grid-column:span 2;height:auto;aspect-ratio:1000/476;color:transparent;background:var(--img) center/cover}
+.grid .tile:nth-child(5){grid-column:span 2;height:auto;aspect-ratio:1000/476;color:transparent;background:var(--img) center/cover}
+.grid .tile:nth-child(6){grid-column:span 2;height:auto;aspect-ratio:1000/476;color:transparent;background:var(--img) center/cover}
+[hidden]{display:none!important}
+</style></head><body>
+<section id="login" class="page" style="--bg:url(a.jpg)">
+<form id="f">
+<img class="logo" src="b.jpg" alt="ক্লাবের লোগো">
+<h2>P.K.N.B.S</h2><p>পশ্চিম খয়রা নেতাজি বালক সংঘ, সদস্য লগইন</p>
+<input id="u" placeholder="নাম বা ইমেইল" aria-label="নাম বা ইমেইল" required>
+<input id="p" type="password" placeholder="Password" aria-label="Password" required>
+<p id="err" role="alert"></p>
+<button>লগইন করুন</button>
+</form></section>
+<main id="app" class="page" hidden></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// একবারই বসাতে হবে (নির্দেশিকা দেখুন)। খালি থাকলে ডেমো মোড।
+const CONFIG=null;
+const ADMIN_EMAIL='admin@example.com';
+const DEMO_PASSWORD='1234';   // সদস্যদের
+const ADMIN_PASSWORD='9999';  // শুধু আপনার (মোছার জন্য), বদলে নিন
+const pages=[['আমাদের কথা','c'],['সদস্যরা','d'],['ছবির ঘর','e'],['অনুষ্ঠান','f'],['যোগাযোগ','g'],['Notice','h'],['চ্যাট','a']];
+// প্রতিটি বিভাগের ফর্ম: [শিরোনাম, বোতাম, ঘরগুলো, ছবির লেবেল]
+const FORMS=[
+['কারও কথা যোগ করুন','যোগ করুন',[['কার কথা (নাম)','text'],['কী বলেছেন','area']],'ছবি (ইচ্ছা হলে)'],
+['নতুন সদস্য','সদস্য যোগ করুন',[['সদস্যের নাম','text'],['পদ','text'],['ফোন নম্বর','tel'],['WhatsApp নম্বর','tel'],['Facebook লিংক বা username','text'],['Instagram ID','text']],'সদস্যের ছবি'],
+['ফটো আপলোড','ছবি আপলোড করুন',[],'এক বা একাধিক ছবি বাছুন'],
+['নতুন অনুষ্ঠান','অনুষ্ঠান যোগ করুন',[['অনুষ্ঠানের নাম','text'],['তারিখ','date'],['সময়','time'],['স্থান','text']],'পোস্টার (ইচ্ছা হলে)'],
+['যোগাযোগের তথ্য','তথ্য যোগ করুন',[['কী তথ্য (ঠিকানা, ফোন, ইমেইল)','text'],['বিবরণ','area']],''],
+['খেলার নোটিশ','নোটিশ দিন',[['নোটিশের শিরোনাম','text'],['খেলার তারিখ','date'],['সময়','time'],['মাঠ','text'],['বিস্তারিত','area']],'']
+];
+const $=id=>document.getElementById(id),app=$('app'),login=$('login');
+let db,user='',admin=false;
+if(CONFIG&&window.firebase){firebase.initializeApp(CONFIG);db=firebase.firestore();}
+const local=()=>{try{return JSON.parse(localStorage.getItem('club'))||[]}catch(e){return[]}};
+const saveLocal=a=>localStorage.setItem('club',JSON.stringify(a));
+async function list(sec){
+ const a=db?(await db.collection('posts').where('sec','==',sec).get()).docs.map(d=>({...d.data(),id:d.id})):local().filter(x=>x.sec===sec);
+ return a.sort((x,y)=>y.time-x.time);
+}
+async function add(p){db?await db.collection('posts').add(p):saveLocal([...local(),{...p,id:String(p.time)}])}
+async function edit(id,ch){db?await db.collection('posts').doc(id).update(ch):saveLocal(local().map(x=>x.id===id?{...x,...ch}:x))}
+async function del(id){db?await db.collection('posts').doc(id).delete():saveLocal(local().filter(x=>x.id!==id))}
+function shrink(file){return new Promise((ok,no)=>{
+ const i=new Image(),url=URL.createObjectURL(file);
+ i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');
+  c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.7))};
+ i.onerror=()=>no(new Error('ছবিটি খোলা গেল না'));i.src=url;
+})}
+function el(tag,text,parent){const e=document.createElement(tag);if(text)e.textContent=text;parent&&parent.append(e);return e}
+let stop=null;
+// ID বা লিংক থেকে নিরাপদ লিংক বানায়
+const handle=v=>v.trim().replace(/^@/,'').replace(/^(https?:\/\/)?((www|m)\.)?(facebook|instagram|fb)\.com\//i,'').replace(/\/$/,'');
+function socials(p,c){
+ const links=[];
+ let w=(p.wa||'').replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x)).replace(/\D/g,'').replace(/^0/,'');
+ if(w)links.push(['WhatsApp','https://wa.me/'+(w.length===10?'91':'')+w]);
+ if(p.fb)links.push(['Facebook','https://www.facebook.com/'+encodeURI(handle(p.fb))]);
+ if(p.ig)links.push(['Instagram','https://www.instagram.com/'+encodeURI(handle(p.ig))]);
+ if(!links.length)return;
+ const row=el('div','',c);row.className='social';
+ links.forEach(([name,url])=>{const a=el('a',name,row);a.href=url;a.target='_blank';a.rel='noopener'});
+}
+function chat(){
+ const box=el('div','লোড হচ্ছে…',app),f=el('form','',app);f.id='send';
+ const x=el('input','',f);x.placeholder='মেসেজ লিখুন';x.setAttribute('aria-label','মেসেজ');x.maxLength=500;
+ el('button','পাঠান',f);
+ const draw=items=>{
+  box.textContent=items.length?'':'এখনও কোনো মেসেজ নেই।';
+  items.sort((a,b)=>a.time-b.time).forEach(m=>{
+   const c=el('div','',box);c.className='card';el('b',m.t,c);el('p',m.d,c);
+   el('small',new Date(m.time).toLocaleString('bn-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),c);
+   if(admin){const b=el('button','মুছুন',c);b.onclick=async()=>{try{await del(m.id);if(!db)refresh()}catch(e){b.textContent='মোছা যায়নি'}}}
+  });
+  f.scrollIntoView({block:'end'});
+ };
+ const refresh=async()=>draw(await list(6));
+ if(db)stop=db.collection('posts').where('sec','==',6).onSnapshot(s=>draw(s.docs.map(d=>({...d.data(),id:d.id}))),()=>box.textContent='চ্যাট লোড করা যায়নি।');
+ else refresh();
+ f.onsubmit=async e=>{
+  e.preventDefault();const text=x.value.trim();if(!text)return;x.value='';
+  try{await add({sec:6,t:user,d:text,img:'',time:Date.now()});if(!db)refresh()}catch(err){x.value=text;x.placeholder='পাঠানো যায়নি'}
+ };
+}
+async function show(){
+ if(stop){stop();stop=null}
+ if(!user)return;
+ const i=location.hash.slice(2)-1,pg=pages[i];
+ app.style.setProperty('--bg',pg&&i<6?`url(bg${Math.min(i+1,6)}.jpg)`:'url(a.jpg)');
+ app.innerHTML='';scrollTo(0,0);
+ if(!pg){
+  el('h2','পিকেএনবিএস গ্রুপের\nসকল সদস্যকে স্বাগত জানাই',app).style.cssText='text-align:center;white-space:pre-line;text-shadow:0 2px 8px #000';
+  const g=el('div','',app);g.className='grid';
+  pages.forEach((x,k)=>{const b=el('button',x[0],g);b.className='tile';b.style.setProperty('--img',`url(${x[1]}.jpg)`);b.onclick=()=>location.hash='p'+(k+1)});
+  const out=el('button','লগ আউট',app);out.onclick=logout;
+  return;
+ }
+ const back=el('button','ফিরে যাও',app);back.className='back';back.onclick=()=>location.hash='';
+ el('h1',pg[0],app);
+ if(i===6)return chat();
+ {
+  const [title,btnText,fields,photo]=FORMS[i];
+  const plus=el('button','+',app);plus.className='plus';plus.setAttribute('aria-label',title);
+  const f=el('form','',app);f.id='add';f.hidden=true;el('b',title,f);
+  plus.onclick=()=>{f.hidden=!f.hidden;plus.textContent=f.hidden?'+':'×'};
+  const inputs=fields.map(([label,type])=>{
+   const x=el(type==='area'?'textarea':'input','',f);
+   if(type!=='area')x.type=type;
+   if(type==='date'||type==='time')el('small',label,f).after(x);
+   x.placeholder=label;x.setAttribute('aria-label',label);return x});
+  let pick;
+  if(photo){el('small',photo,f);pick=el('input','',f);pick.type='file';pick.accept='image/*';pick.multiple=i===2;pick.required=i===2;
+   const prev=el('div','',f);prev.className='prev';
+   pick.onchange=()=>{prev.innerHTML='';[...pick.files].forEach(x=>{el('img','',prev).src=URL.createObjectURL(x)})}}
+  const btn=el('button',btnText,f);
+  f.onsubmit=async e=>{
+   e.preventDefault();
+   const v=inputs.map(x=>x.value.trim()),files=pick?[...pick.files]:[];
+   if(!v.some(Boolean)&&!files.length)return;
+   btn.disabled=true;
+   try{
+    let n=0;
+    for(const file of files.length?files:[null])
+     await add({sec:i,t:v[0]||'',d:v.slice(1,i===1?3:undefined).filter(Boolean).join('\n'),...(i===1?{wa:v[3],fb:v[4],ig:v[5]}:{}),img:file?await shrink(file):'',time:Date.now()+n++});
+    show();
+   }catch(err){btn.disabled=false;btn.textContent='সেভ হয়নি, আবার চেষ্টা করুন';const m=f.querySelector('.msg')||el('p','',f);m.className='msg';m.textContent=err.name==='QuotaExceededError'?'জায়গা ভরে গেছে, পুরনো কিছু ছবি মুছুন।':'কারণ: '+err.message}
+  };
+ }
+ if(i===1){const g=el('img','',app);g.src='m.jpg';g.alt='ক্লাবের সদস্যদের দলীয় ছবি';g.style.cssText='width:100%;border-radius:14px;margin-bottom:14px'}
+ const box=el('div','লোড হচ্ছে…',app);
+ try{
+  const items=await list(i);if(i<2)items.reverse();box.textContent=items.length?'':'এখনও কিছু যোগ করা হয়নি।';
+  items.forEach((p,n)=>{
+   const c=el('div','',box);c.className=i===1?'card member':'card';
+   if(i===1){el('strong',(n+1).toLocaleString('bn-IN'),c)}
+   if(p.img){const m=el('img','',c);m.src=p.img;m.alt=p.t||'ক্লাবের ছবি'}
+   if(p.t)el('b',p.t,c);if(p.d)el('p',p.d,c);
+   if(i===1)socials(p,c);
+   if(i===2&&(admin||!p.t)){
+    const x=el('input','',c);x.value=p.t;x.placeholder='এই ছবির ক্যাপশন লিখুন';x.setAttribute('aria-label','ক্যাপশন');
+    const k=el('button','ক্যাপশন সেভ করুন',c);k.className='save';
+    k.onclick=async()=>{try{await edit(p.id,{t:x.value.trim()});show()}catch(e){k.textContent='সেভ হয়নি'}};
+   }
+   if(admin){const b=el('button','মুছুন',c);let sure=false;
+    b.onclick=async()=>{if(!sure){sure=true;b.textContent='আবার চাপলে মুছে যাবে';return}
+     try{await del(p.id);show()}catch(e){b.textContent='মোছা যায়নি'}}}
+  });
+ }catch(e){box.textContent='লোড করা যায়নি। ইন্টারনেট ও Firebase সেটিং দেখুন।'}
+}
+async function logout(){
+ if(stop){stop();stop=null}
+ if(db){try{await firebase.auth().signOut()}catch(e){return}}
+ user='';admin=false;app.innerHTML='';app.hidden=true;login.hidden=false;$('p').value='';location.hash='';
+}
+function enter(name,isAdmin){user=name;admin=isAdmin;login.hidden=true;app.hidden=false;location.hash='';show()}
+$('f').onsubmit=async e=>{
+ e.preventDefault();
+ const u=$('u').value.trim(),p=$('p').value,err=$('err');err.textContent='';
+ if(!db){
+  if(CONFIG){err.textContent='ইন্টারনেট সংযোগ দেখুন।';return}
+  return p===DEMO_PASSWORD||p===ADMIN_PASSWORD?enter(u,p===ADMIN_PASSWORD):err.textContent='Password ভুল হয়েছে।';
+ }
+ try{const r=await firebase.auth().signInWithEmailAndPassword(u,p);enter(u.split('@')[0],r.user.email===ADMIN_EMAIL)}
+ catch(x){err.textContent='ইমেইল বা password মিলছে না।'}
+};
+onhashchange=show;
+</script></body></html>
