@@ -192,19 +192,19 @@ async function show(){
 }
 async function logout(){
  if(stop){stop();stop=null}
- if(db){try{await firebase.auth().signOut()}catch(e){return}}
+ //if(db){try{await firebase.auth().signOut()}catch(e){return}}
  user='';admin=false;app.innerHTML='';app.hidden=true;login.hidden=false;$('p').value='';location.hash='';
 }
 function enter(name,isAdmin){user=name;admin=isAdmin;login.hidden=true;app.hidden=false;location.hash='';show()}
 $('f').onsubmit=async e=>{
  e.preventDefault();
  const u=$('u').value.trim(),p=$('p').value,err=$('err');err.textContent='';
- if(!db){
-  if(CONFIG){err.textContent='ইন্টারনেট সংযোগ দেখুন।';return}
+// if(!db){
+  //if(CONFIG){err.textContent='ইন্টারনেট সংযোগ দেখুন।';return}
   return p===DEMO_PASSWORD||p===ADMIN_PASSWORD?enter(u,p===ADMIN_PASSWORD):err.textContent='Password ভুল হয়েছে।';
- }
- try{const r=await firebase.auth().signInWithEmailAndPassword(u,p);enter(u.split('@')[0],r.user.email===ADMIN_EMAIL)}
- catch(x){err.textContent='ইমেইল বা password মিলছে না।'}
+ //}
+ //try{const r=await firebase.auth().signInWithEmailAndPassword(u,p);enter(u.split('@')[0],r.user.email===ADMIN_EMAIL)}
+ //catch(x){err.textContent='ইমেইল বা password মিলছে না।'}
 };
 onhashchange=show;
 </script></body></html>
